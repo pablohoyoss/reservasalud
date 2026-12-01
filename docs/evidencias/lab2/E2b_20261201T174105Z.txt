@@ -1,0 +1,6 @@
+== EVIDENCIA E2b · alumno=E035 · repo=pablohoyoss/reservasalud · rama=main · commit=fa102fd · hora=2026-12-01T17:41:05Z
+== QUÉ DEMUESTRA: Ruleset activo en el repositorio
+== ORDEN: gh api repos/{owner}/{repo}/rulesets
+
+[{"id":28494747,"name":"main protegida","target":"branch","source_type":"Repository","source":"pablohoyoss/reservasalud","enforcement":"active","node_id":"RRS_lACqUmVwb3NpdG9yec5YMNlhzgGyy5s","_links":{"self":{"href":"https://api.github.com/repos/pablohoyoss/reservasalud/rulesets/28494747"},"html":{"href":"https://github.com/pablohoyoss/reservasalud/rules/28494747"}},"created_at":"2026-12-01T17:53:25.119+01:00","updated_at":"2026-12-01T17:53:25.181+01:00"}]
+== CÓDIGO DE SALIDA: 0
