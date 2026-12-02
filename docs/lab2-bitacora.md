@@ -65,6 +65,79 @@ Esto demuestra que no podemos probar `reservar()` de forma aislada mientras `Ser
 - El enunciado usa los puertos 8000/8025, pero `compose.yaml` del repositorio usa 18000/18025 (suma de 10000 para no chocar con otros labs). Se adaptaron todas las órdenes a los puertos reales.
 - Docker Desktop estaba cerrado al retomar la sesión, lo que impedía que `docker` funcionara en Ubuntu. Se resolvió abriendo Docker Desktop antes de usar la terminal.
 
+### Parte C — Diagnóstico
+
+**Paso C.1 — Línea base de SonarQube Cloud (main, commit 9b6f629)** · Evidencia E4
+
+| Medida | Valor | ✎ Qué os dice |
+|---|---|---|
+| Lines of Code | 431 | Es un servicio relativamente pequeño, por lo que no parece tener demasiado código. |
+| Maintainability rating y nº de issues | A · 0 issues | Aunque la mantenibilidad parece buena, eso no significa que el código sea fácil de modificar, ya que depende de servicios externos y cuesta probarlo. |
+| Technical Debt | 36 min | Son pocos minutos de deuda técnica, lo que indica que SonarQube no detecta demasiados problemas de mantenimiento. |
+| Technical Debt Ratio | 0,3 % | El porcentaje de deuda técnica es muy bajo en relación con el tamaño del código. |
+| Security issues y Security Hotspots | 7 issues (rating E) · 0 hotspots | Hay un contraste entre la buena mantenibilidad y los problemas de seguridad detectados, que habría que revisar. |
+| Duplications | 0,0 % | No hay código duplicado, aunque eso no significa necesariamente que el código esté bien diseñado o sea fácil de modificar. |
+
+**Paso C.2 — Ruff y complejidad ciclomática**
+
+`ruff check src` → 1 hallazgo (B904, `servicio_citas.py:79`).
+
+V(G) según Ruff (`--select C901`, umbral 1): `reservar` 13 · `cancelar` 5 · `crear_tablas` 3 · `historial` 2. Las funciones de `main.py` tienen V(G) = 1.
+
+**✎** Cálculo de V(G) para `cancelar`: P = 4, V(G) = P + 1 = 4 + 1 = 5.
+Para `cancelar` hacen falta como mínimo 5 pruebas para recorrer todos sus caminos. Sin controlar el reloj, no podría escribir todas las pruebas con seguridad, porque algunas condiciones dependen de `datetime.now()` y el resultado puede cambiar según el momento en que se ejecuten.
+De los 4 `if` de `cancelar`, los dos que comparan con `datetime.now()` («La cita ya ha pasado» y «Solo se puede cancelar con 24 horas de antelación») dependen del reloj y no se pueden controlar fácilmente. Por tanto, de las 5 pruebas mínimas, solo podría escribir con seguridad las que no dependen de la hora, es decir, 3 pruebas.
+
+Según Ruff, `reservar` tiene una complejidad ciclomática de 13. Esto significa que necesita como mínimo 13 casos de prueba para recorrer todos sus caminos independientes y comprobar su comportamiento.
+
+Propondría un umbral de 5, porque así intentamos que las funciones sean más sencillas y fáciles de probar y mantener. El umbral por defecto de Ruff es 10, por lo que `reservar`, con un valor de 13, lo superaría. Un umbral de 10 permite tener funciones algo más complejas y evita dividir demasiado el código, pero uno de 5 obliga a prestar más atención a la complejidad desde el principio.
+
+**Paso C.3 — Hotspots y bus factor** · Evidencia E5
+
+| Archivo | Cambios (commits) | Suma de V(G) | Cambios × V(G) |
+|---|---|---|---|
+| `src/citas_api/servicio_citas.py` | 10 | 24 | 240 |
+| `src/citas_api/main.py` | 3 | 5 | 15 |
+
+**✎** El hotspot es servicio_citas.py, porque tiene un producto de 240 frente a los 15 de main.py. Esto significa que es 16 veces mayor. Es el archivo que más preocupa porque combina una complejidad elevada con muchos cambios, por lo que acumula más riesgo y deuda técnica.
+
+Marta Ruiz realizó 8 de los 10 commits de servicio_citas.py, lo que representa un 80 % de los cambios. Esto supone un bus factor de 1, ya que prácticamente todo el conocimiento del archivo depende de una sola persona. Si Marta se marcha, el equipo podría tener muchas dificultades para entender y modificar el componente más complejo y modificado del proyecto.
+
+De los 15 commits, solamente 4 siguen el formato Conventional Commits:
+- chore: punto de partida del Lab 2
+- feat(dominio): módulo agenda para la refactorización
+- docs: README
+- fix: cardiología dura 45 minutos
+
+El resto utiliza mensajes más informales o descriptivos que no empiezan por un tipo válido seguido de dos puntos. Por ejemplo, arreglo cancelar: 24h y SMS contiene dos puntos, pero no cumple el formato porque no empieza por un tipo válido. Esto dificulta identificar rápidamente qué tipo de cambios se han realizado en cada commit y hace que el historial sea menos claro y organizado.
+
+**Paso C.4 — Ratio de deuda técnica**
+
+**✎**
+1. Pregunta: ¿Qué proporción del coste de escribir `citas-api` habría que invertir para eliminar toda su deuda técnica y qué calificación le corresponde?
+2. Datos: L = 431 líneas de código · D = 36 minutos de deuda técnica · c = 30 minutos por línea.
+3. Fórmula: Ratio = D / (c × L)
+4. Sustitución y cálculo: Ratio = 36 / (30 × 431) = 36 / 12930 = 0,002784 → 0,002784 × 100 = 0,2784 %
+5. Comprobación: el resultado es aproximadamente 0,3 %, por lo que coincide con el valor que aparece en la evidencia E4 (`sqale_debt_ratio` = 0.3).
+6. Interpretación: la calificación que le corresponde es una A, ya que está por debajo del 5 %. Sin embargo, esta nota no refleja realmente el miedo que tiene el equipo a modificar el código. Aunque la deuda técnica calculada es muy baja, hemos visto que `reservar` tiene una complejidad de 13, que `servicio_citas.py` es un hotspot 16 veces mayor que `main.py`, que el bus factor es de 1 y que existen 3 dependencias externas. Por tanto, tener una buena calificación de mantenibilidad no significa necesariamente que el código sea fácil de modificar o probar.
+
+**Paso C.5 — Inyección SQL en `historial`**
+
+La consulta de `historial` (línea 182) concatena el teléfono con un f-string en lugar de usar un parámetro. La consulta normal devuelve 1 cita; la inyección devuelve las 6 citas de todos los pacientes. Registrada en un aviso de seguridad privado (borrador) en GitHub, con severidad Critical y CWE-89.
+
+**✎** Le hemos asignado una severidad Critical, porque cualquier persona puede aprovechar esta vulnerabilidad sin necesidad de autenticarse. Además, es relativamente fácil de explotar y permite acceder a información médica privada de todos los pacientes, lo que supone un riesgo muy importante para su privacidad.
+
+Al haberla clasificado como crítica, disponemos de un máximo de 48 horas para corregirla, según el plan de seguridad de ReservaSalud.
+
+Sí, SonarQube detectó la vulnerabilidad mediante la regla de inyección SQL `pythonsecurity:S3649`, con severidad BLOCKER, señalándola en la línea 179 en lugar de la 182, porque la 179 es donde se ejecuta la consulta y la 182 es donde se construye.
+Aunque la herramienta la detectó, no era fácil identificar su gravedad mirando únicamente el resumen, ya que aparecían otros 6 problemas de seguridad, entre ellos dos relacionados con la contraseña de PostgreSQL, dos del Dockerfile y dos de STARTTLS. Además, el resumen solo mostraba 7 problemas y una calificación E de seguridad, mientras que la mantenibilidad tenía una A, lo que podía dar una impresión equivocada sobre el estado del código. Tampoco Ruff ni el cálculo de deuda técnica señalaron esta vulnerabilidad.
+Esto demuestra que no basta con mirar las calificaciones generales de las herramientas, sino que hay que revisar los problemas uno por uno. En este caso, probar directamente el ataque fue lo que permitió comprobar el impacto real de la vulnerabilidad.
+
+**Bloqueos de la Parte C y cómo se resolvieron:**
+- Al añadir el proyecto en SonarQube Cloud entré por error en el asistente de crear organización («already bound»). Se resolvió entrando en la organización existente `pablohoyoss` y usando «Analyze new project».
+- La API de la Parte C.5 también usa el puerto 18000 del `compose.yaml`, no el 8000 del enunciado.
+- El formulario del aviso de seguridad pedía un mínimo de 150 caracteres en «Proof of concept»; se amplió la descripción sin incluir el ataque concreto.
+
 ## Sesión 2 (Partes D a F)
 
 ## Sesión 3 (Partes G y H)
