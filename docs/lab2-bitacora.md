@@ -140,6 +140,47 @@ Esto demuestra que no basta con mirar las calificaciones generales de las herram
 
 ## Sesión 2 (Partes D a F)
 
+### Qué hice
+- **Parte D:** plan de ACS v0.1 (RC-1 a RC-5, gates G0–G6, riesgos R1–R5) y ADR-0001 (PR #10). PabloVip preguntó (`question:`) por el alcance de V(G) ≤ 5 en G0; lo aclaré en el plan: el código heredado queda exento hasta la Parte G.
+- **Parte E:** 32 casos de caracterización en 17 funciones (PR #13, Issue #11). Defecto fijado sin corregir: dos citas de cardiología solapadas van a la misma profesional (Issue #12). Inyección SQL corregida con prueba primero en rojo (E7a) y después en verde (E7b) (PR #14). Suite completa: 33 passed (E6).
+- **Parte F:** revisión estructural propia (10 hallazgos) y auditoría de la revisión de Gemini (12 comentarios: 8 correctos, 2 discutibles, 3 alucinaciones) en `docs/revision-estructural.md`. Respuesta íntegra en E8.
+
+### ✎ E.3 · Partición de equivalencia del horario
+La regla (línea 86) usa `<` y `>` estrictos: 08:00 y 19:30 son válidas.
+
+| Clase de equivalencia | ¿Válida? | Representante |
+|---|---|---|
+| Antes de la apertura | No (422) | 07:00 |
+| Dentro del horario, múltiplo de 15 | Sí (201) | 12:00 |
+| Después del último inicio | No (422) | 21:00 |
+| Minuto que no es múltiplo de 15 | No (422) | 10:10 |
+| Sábado o domingo | No (422) | sábado 10:00 |
+
+### ✎ E.3 · Valores límite (paso de 15 min)
+
+| Límite | Justo debajo | En el límite | Justo encima |
+|---|---|---|---|
+| Apertura 08:00 | 07:45 → 422 | 08:00 → 201 | 08:15 → 201 |
+| Último inicio 19:30 | 19:15 → 201 | 19:30 → 201 | 19:45 → 422 |
+
+Pregunta incómoda: una cita de cardiología a las 19:30 se acepta y termina a las 20:15, fuera del horario. Solo se valida la hora de inicio. Queda fijado en `test_cardiologia_a_las_19_30_termina_a_las_20_15`.
+
+### ✎ E.4 · La regla de las 24 horas
+No la caracterizo. Para cancelar con menos de 24 h de margen, la cita tendría que ser mañana; pero si mañana es sábado, o ya son más de las 19:30, `reservar` la rechaza antes, porque compara con `datetime.now()` (líneas 80 y 155). La prueba pasaría o fallaría según el día y la hora de ejecución: sería no determinista. Se resuelve en la Parte G con el puerto `Reloj` y el stub `RelojFijo`.
+
+### ✎ F.3 · Comparación de las dos revisiones
+- **Lo que vi yo y la IA no:** que `datetime.now()` es una dependencia que impide probar la regla de 24 h (Gemini propone probarla con dobles de repositorio y notificador, pero sin reloj: seguiría sin ser determinista); el Long Method de `reservar` con V(G) = 13; la cardiología de las 19:30 que termina a las 20:15.
+- **Lo que vio la IA y yo no:** el error 500 con fechas con huso horario (comprobado con `curl`), la condición de carrera entre `SELECT` e `INSERT`, la cita guardada sin aviso si falla el SMTP tras el commit, el N+1 del historial y las credenciales por defecto.
+- **¿Detectó la inyección SQL?** Sí, pero en la línea equivocada (153 en vez de 182). Todos sus números de línea iban desplazados unas 29.
+- **Coste de comprobarla:** con la caracterización y `curl`, unos 20 minutos. Sin pruebas, afirmaciones como «validar con Pydantic no cambia nada» o «07:59 prueba el horario» habría tenido que comprobarlas a mano una a una: estimo más de una hora.
+
+### Bloqueos y cómo los resolví
+- La terminal corta los pegados largos: archivos en bloques cortos con `cat >>` y comprobación con `wc -l`.
+- Las revisiones de PabloVip no aparecían en GitHub: lo verifiqué con `gh api .../reviews` y le pedí que las enviara. El #14 se fusionó sin aprobación (no obligatoria hasta la Parte I) tras quitar la solicitud.
+- La copia de la respuesta de Gemini perdía saltos de línea: usé el botón «Copiar» y lo anoté en la cabecera de E8, sin editar el texto.
+- Revisión al compañero (F.4): no tengo repositorio asignado; pendiente de aclararlo con el profesor.
+
+
 ## Sesión 3 (Partes G y H)
 
 ## Sesión 4 (Partes I y J)
