@@ -205,4 +205,10 @@ Mediciones propias (E10a, media de 5 ejecuciones): t_c = 193,3 ms por prueba de 
 
 **Interpretación.** Con 400 pruebas, la pirámide es unas 7,4 veces más rápida: 10 s frente a 77 s en cada ejecución. Mi RC-3 (V(G) ≤ 5 por función nueva) se cumple: `ruff check src --select C901` con `max-complexity=5` no da ningún hallazgo, y la máxima es 5 (`_validar_horario`). Aun así, el RC-3 no mide la velocidad ni la independencia de Docker, que son la prueba más directa de que el código se puede probar; lo revisaré en el cierre del plan. La prueba de las 24 h ya es determinista: `RelojFijo` fija «ahora» en el lunes 23/11/2026 a las 9:00 y pasa con 24 h 1 min, 24 h exactas y falla con 23 h 59 min, se ejecute cuando se ejecute.
 
+### Qué hice (Parte H)
+- Tres contratos de import-linter en `pyproject.toml` (capas, dominio sin frameworks, casos de uso sin tecnología) y ADR-0002. Prueba de fuego con dos imports prohibidos en `dominio/modelos.py`: 2 contratos rotos (E11a, código 1). Deshecho el cambio: 3 kept, 0 broken (E11b).
+
+### ✎ H.2 · ¿Por qué se rompe también el contrato de los casos de uso?
+Porque import-linter comprueba los imports directos **e indirectos**. No toqué `aplicacion/`, pero `aplicacion/citas.py` importa `dominio.modelos` (línea 5), y `modelos.py` pasó a importar `smtplib` y `sqlalchemy`. La cadena `aplicacion.citas → dominio.modelos → smtplib` hace que los casos de uso dependan de la tecnología sin haber escrito ningún import nuevo. Las dependencias transitivas no aparecen en el diff de un PR: por eso una revisión manual no las ve y un contrato sí.
+
 ## Sesión 4 (Partes I y J)
