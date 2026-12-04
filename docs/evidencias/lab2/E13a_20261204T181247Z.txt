@@ -1,0 +1,16 @@
+== EVIDENCIA E13a · alumno=E035 · repo=pablohoyoss/reservasalud · rama=ci/gates-g0-g2 · commit=ab57856 · hora=2026-12-04T18:12:47Z
+== QUÉ DEMUESTRA: G1 en rojo: Trivy bloquea la CVE de python-multipart
+== ORDEN: bash -c gh run view 47394832367 --log-failed | grep -E 'CVE-|Total:'; gh pr checks
+
+G1 · SCA (Trivy)	Buscar vulnerabilidades altas y críticas en las dependencias	2026-12-04T18:10:41.1677073Z Total: 4 (HIGH: 4, CRITICAL: 0)
+G1 · SCA (Trivy)	Buscar vulnerabilidades altas y críticas en las dependencias	2026-12-04T18:10:41.1679640Z │ python-multipart │ CVE-2024-53981 │ HIGH     │ fixed  │ 0.0.17            │ 0.0.18        │ python-multipart: python-multipart has a DoS via deformation │
+G1 · SCA (Trivy)	Buscar vulnerabilidades altas y críticas en las dependencias	2026-12-04T18:10:41.1681960Z │                  │ CVE-2026-24486 │          │        │                   │ 0.0.22        │ python-multipart: Python-Multipart: Arbitrary file write via │
+G1 · SCA (Trivy)	Buscar vulnerabilidades altas y críticas en las dependencias	2026-12-04T18:10:41.1684372Z │                  │ CVE-2026-42561 │          │        │                   │ 0.0.27        │ python-multipart: python-multipart: Denial of Service via    │
+G1 · SCA (Trivy)	Buscar vulnerabilidades altas y críticas en las dependencias	2026-12-04T18:10:41.1686807Z │                  │ CVE-2026-53539 │          │        │                   │ 0.0.30        │ python-multipart: Python-Multipart: Denial of Service via    │
+G1 · SCA (Trivy)	fail	26s	https://github.com/pablohoyoss/reservasalud/actions/runs/47394832367/job/145257480530	
+G1 · Build, estilo, arquitectura y pruebas	pass	37s	https://github.com/pablohoyoss/reservasalud/actions/runs/47394832367/job/145257479902	
+G1 · SAST (Semgrep)	pass	29s	https://github.com/pablohoyoss/reservasalud/actions/runs/47394832367/job/145257480440	
+G2 · SonarQube Cloud (Sonar way)	pass	1m4s	https://github.com/pablohoyoss/reservasalud/actions/runs/47394832367/job/145257891814	
+SonarCloud Code Analysis	pass	39s	https://sonarcloud.io/dashboard?id=pablohoyoss_reservasalud&pullRequest=24	
+
+== CÓDIGO DE SALIDA: 1
