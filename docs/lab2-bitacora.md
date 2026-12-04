@@ -183,4 +183,26 @@ No la caracterizo. Para cancelar con menos de 24 h de margen, la cita tendría q
 
 ## Sesión 3 (Partes G y H)
 
+### Qué hice (Parte G)
+- Refactorización a puertos y adaptadores en 5 commits, uno por paso (dominio → casos de uso → adaptadores → raíz de composición → retirar el heredado), con las 33 pruebas de caracterización en verde después de cada uno (E9, PR #18).
+- `validar_solicitud` dividida en tres funciones para cumplir el RC-3 (V(G) ≤ 5): la versión de la guía tenía V(G) = 8. Mismo orden de validación, así que los mismos mensajes.
+- 16 pruebas unitarias con fake (`RepositorioEnMemoria`), spy (`NotificadorEspia`) y stub (`RelojFijo`), incluida la regla de las 24 h con valores límite (E10b, con Docker parado).
+
+### ✎ G.2 · Las flechas rojas convertidas en puertos
+Las tres flechas rojas del mapa de la Parte B (de `ServicioCitas` hacia algo que no es Python puro) son ahora tres puertos:
+- PostgreSQL → `RepositorioCitas` (adaptador `RepositorioCitasSQL`; en pruebas, `RepositorioEnMemoria`).
+- Servidor SMTP (Mailpit) → `Notificador` (adaptador `NotificadorSMTP`; en pruebas, `NotificadorEspia`).
+- Reloj del sistema → `Reloj` (adaptador `RelojSistema`; en pruebas, `RelojFijo`).
+
+El reloj es un puerto porque `datetime.now()` es una entrada externa escondida: cambia en cada ejecución. Mientras la lógica la llamaba directamente, la regla de las 24 h daba un resultado distinto según el día y la hora (Parte E.4). Inyectado como puerto, la prueba decide qué hora es y el resultado es siempre el mismo.
+
+### ✎ G.8 · ¿Cuánto cuesta una suite que no es una pirámide?
+Mediciones propias (E10a, media de 5 ejecuciones): t_c = 193,3 ms por prueba de caracterización (33 pruebas) y t_u = 7,4 ms por prueba unitaria (16 pruebas).
+
+- T_todas = N × t_c = 400 × 193,3 ms = 77 320 ms ≈ 77,3 s.
+- T_pirámide = f × N × t_u + (1 − f) × N × t_c = 0,9 × 400 × 7,4 + 0,1 × 400 × 193,3 = 2 664 + 7 732 = 10 396 ms ≈ 10,4 s.
+- Cociente: 77,3 / 10,4 ≈ 7,4. Comprobación: está entre 1 y t_c / t_u ≈ 26,1.
+
+**Interpretación.** Con 400 pruebas, la pirámide es unas 7,4 veces más rápida: 10 s frente a 77 s en cada ejecución. Mi RC-3 (V(G) ≤ 5 por función nueva) se cumple: `ruff check src --select C901` con `max-complexity=5` no da ningún hallazgo, y la máxima es 5 (`_validar_horario`). Aun así, el RC-3 no mide la velocidad ni la independencia de Docker, que son la prueba más directa de que el código se puede probar; lo revisaré en el cierre del plan. La prueba de las 24 h ya es determinista: `RelojFijo` fija «ahora» en el lunes 23/11/2026 a las 9:00 y pasa con 24 h 1 min, 24 h exactas y falla con 23 h 59 min, se ejecute cuando se ejecute.
+
 ## Sesión 4 (Partes I y J)
