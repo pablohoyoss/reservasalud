@@ -11,3 +11,4 @@
 | E7a | Prueba de inyección SQL en rojo antes de corregir | [E7a_20261204T103603Z.txt](E7a_20261204T103603Z.txt) | `844347e` | [PR #14](https://github.com/pablohoyoss/reservasalud/pull/14) |
 | E7b | Prueba de inyección SQL en verde tras la consulta parametrizada | [E7b_20261204T103752Z.txt](E7b_20261204T103752Z.txt) | `ef03138` | [PR #14](https://github.com/pablohoyoss/reservasalud/pull/14) |
 | E6 | Suite de caracterización completa en verde | [E6_20261204T103807Z.txt](E6_20261204T103807Z.txt) | `ef03138` | [PR #14](https://github.com/pablohoyoss/reservasalud/pull/14) |
+| E8 | Revisión de Gemini (respuesta íntegra) y su auditoría en revision-estructural.md | [E8_revision-ia.md](E8_revision-ia.md) | `d4c8ce0` | Chat de Gemini, sin PR |
