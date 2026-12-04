@@ -19,4 +19,19 @@ Versión revisada: `main` en `f4702b1`, antes de la corrección del #14. Referen
 
 ## 2. Auditoría de la revisión de IA (F.3)
 
-Pendiente: se completa tras la segunda revisión (F.2, evidencia E8).
+Segunda revisión: Google Gemini (4 Hydrogen), chat, 2026-12-04, sobre la versión 0.9 (`f4702b1`). Respuesta íntegra en `docs/evidencias/lab2/E8_revision-ia.md`. Las líneas citadas por Gemini van desplazadas unas 29 respecto al archivo real; se indica la línea real.
+
+| Comentario de la IA (resumido) | Clasificación | Prueba que lo demuestra |
+|---|---|---|
+| Inyección SQL en `historial` (cita 153-156) | Correcto | Real en la línea 182 (`sed -n '182p'`); E7a en rojo; SonarQube S3649. La 153 es `if fila.inicio < datetime.now()` de `cancelar`. |
+| Credenciales por defecto en `DATABASE_URL` (28-31) | Discutible | Existen (línea 33), pero son las de desarrollo de `compose.yaml`. Fallar si falta la variable es razonable en producción; la raíz de composición de la guía (G.5) mantiene un valor por defecto para desarrollo. |
+| Inyección de cabeceras SMTP con `\r\n` en el teléfono | Alucinación | Imposible: la línea 74 solo admite dígitos. Con `"600111222\r\nBcc: x@y.test"` la API responde 422 «Teléfono no válido». |
+| SMTP sin `with`: la conexión queda abierta si falla el envío | Correcto | Líneas 131-133 y 172-174. Coincide con mi fila «Recurso sin cerrar». |
+| Si falla el SMTP tras el commit, la cita queda creada sin aviso | Correcto | El `with self.engine.begin()` (93-119) confirma la transacción antes de enviar (131): un error SMTP da 500 con la cita ya guardada. |
+| Solapes no detectados (cita 90-98) | Correcto | Líneas reales 100-106. Lo fija `test_cardiologia_10_00_y_10_15_van_a_la_misma_profesional` (Issue #12). |
+| Condición de carrera entre `SELECT count(*)` e `INSERT` | Correcto | Líneas 99-119, sin bloqueo ni restricción en la tabla. En READ COMMITTED cada sentencia solo ve lo confirmado (documentación de PostgreSQL). No reproducido con una prueba concurrente. |
+| Fecha con huso horario: `TypeError` al comparar con `datetime.now()` | Correcto | `inicio` = `2026-12-14T10:00:00+01:00` → HTTP 500 (comparación aware/naive en la línea 80). |
+| N+1 en `historial` | Correcto | Líneas 186-190: una consulta por cita. Se aplaza a propósito (guía G.4: refactorizar, no optimizar sin datos; Lab 5). |
+| Delegar la validación a un modelo Pydantic | Discutible | Pydantic responde 422 con `detail` como lista de errores, no como el texto actual: rompería `test_datos_no_validos_devuelven_422_sin_sms` (6 casos). |
+| Pruebas de borde del horario con 07:59 y 19:31 | Alucinación | Esos valores no prueban el horario: salta antes la regla de 15 min (línea 84) y la API responde «Las citas empiezan cada 15 minutos». Los límites correctos son 07:45 y 19:45 (`test_horario.py`). |
+| Números de línea de toda la revisión | Alucinación | Desplazados unas 29 líneas: la inyección no está en la 153 sino en la 182, y `DATABASE_URL` en la 33, no en la 28-31. |
