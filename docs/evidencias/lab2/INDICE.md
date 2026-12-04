@@ -21,3 +21,4 @@
 | E13b | G1 y G2 en verde: cuatro checks superados | [E13b_20261204T181833Z.txt](E13b_20261204T181833Z.txt) | `869cbd4` |  |
 | E12a | G0: Gitleaks bloquea un secreto | [E12a_20261204T182259Z.txt](E12a_20261204T182259Z.txt) | `b0c63a7` |  |
 | E12b | G0: import-linter bloquea un import prohibido | [E12b_20261204T182315Z.txt](E12b_20261204T182315Z.txt) | `b0c63a7` |  |
+| E14a | G1: Semgrep bloquea SQL construido con cadenas | [E14a_20261204T182610Z.txt](E14a_20261204T182610Z.txt) | `ba1b4d7` |  |
