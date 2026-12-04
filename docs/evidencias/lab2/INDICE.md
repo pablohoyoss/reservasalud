@@ -13,3 +13,5 @@
 | E6 | Suite de caracterización completa en verde | [E6_20261204T103807Z.txt](E6_20261204T103807Z.txt) | `ef03138` | [PR #14](https://github.com/pablohoyoss/reservasalud/pull/14) |
 | E8 | Revisión de Gemini (respuesta íntegra) y su auditoría en revision-estructural.md | [E8_revision-ia.md](E8_revision-ia.md) | `d4c8ce0` | Chat de Gemini, sin PR |
 | E9 | Refactorización por pasos y caracterización en verde sin el servicio heredado | [E9_20261204T142842Z.txt](E9_20261204T142842Z.txt) | `e81b5a7` |  |
+| E10a | Medición: cinco ejecuciones de cada suite | [E10a_20261204T143050Z.txt](E10a_20261204T143050Z.txt) | `0af51d2` |  |
+| E10b | Pruebas unitarias en verde con Docker parado | [E10b_20261204T143155Z.txt](E10b_20261204T143155Z.txt) | `0af51d2` |  |
