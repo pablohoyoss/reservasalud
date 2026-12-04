@@ -30,7 +30,7 @@ He leído la política de uso de IA de la asignatura.
 - **Código recibido (el fragmento, o la ruta del archivo donde está):** gh pr merge N --squash --delete-branch; gh pr edit 4 --body-file /tmp/pr4.md; gh api repos/pablohoyoss/reservasalud/invitations
 - **Dónde lo usé (parte, archivo o pregunta):** Gestión del Pull Request desde la terminal.
 - **Propósito (para qué lo necesitaba):** Quería realizar desde la terminal las mismas operaciones que indica la guía en la web y comprobar el estado de las invitaciones.
-- **Qué hace (con mis palabras; línea a línea si es corto):** 
+- **Qué hace (con mis palabras; línea a línea si es corto):**
 gh pr merge --squash --delete-branch: fusiona el Pull Request agrupando todos sus commits en uno solo y elimina la rama después de la fusión.
 
 gh pr edit --body-file: permite modificar la descripción del Pull Request utilizando el contenido de un archivo como cuerpo del mensaje.
@@ -45,6 +45,6 @@ gh api .../invitations: consulta mediante la API de GitHub las invitaciones pend
 - **Código recibido (el fragmento, o la ruta del archivo donde está):** no aplica
 - **Dónde lo usé (parte, archivo o pregunta):**  Referencia a la incidencia en el Pull Request mediante Closes.
 - **Propósito (para qué lo necesitaba):** Quería entender si el comando estaba utilizando correctamente el número de la incidencia en la referencia Closes.
-- **Qué hace (con mis palabras; línea a línea si es corto):** 
+- **Qué hace (con mis palabras; línea a línea si es corto):**
 La expresión ${ISSUE##*/} elimina de la variable ISSUE todo lo que aparece hasta la última barra /, dejando únicamente la parte final de la URL, que corresponde al número de la incidencia. Sin embargo, en el archivo .md hay que escribir manualmente el número de la incidencia en Closes, porque GitHub no ejecuta variables de Bash dentro de los archivos Markdown.
 - **Evidencia de ejecución:** no aplica
