@@ -38,7 +38,7 @@ Cada cambio de este plan se hace por Pull Request, como el código.
 |---|---|---|---|
 | RC-1 | Seguridad · Confidencialidad | 0 vulnerabilidades altas o críticas abiertas más allá del plazo de §8 | Semgrep y Trivy en G1, SonarQube Cloud en G2 |
 | RC-2 | Mantenibilidad · Modularidad | 0 contratos de arquitectura rotos en main | import-linter en G0 y G1 |
-| RC-3 | Mantenibilidad · Capacidad para ser probado | V(G) ≤ 5 por función nueva | Ruff (C901) en los gates G0 y G1 |
+| RC-3 | Mantenibilidad · Capacidad para ser probado | V(G) ≤ 5 por función nueva (el código heredado queda exento temporalmente hasta su refactorización, ADR-0001) | Ruff (C901) en los gates G0 y G1 |
 | RC-4 | Mantenibilidad · Capacidad para ser modificado | Ratio de deuda técnica del código nuevo ≤ 5 % | SonarQube en el gate G2 |
 | RC-5 | Eficiencia de rendimiento · Comportamiento temporal | Al menos el 95 % de las peticiones de «Reservar cita» responderán en menos de 2 segundos | Se medirá en el Lab 5 con monitorización en producción y pruebas de rendimiento |
 
@@ -106,7 +106,7 @@ La estrategia se completará en el Lab 3.
 
 | Gate | Criterio (herramienta) | Umbral | Acción | Responsable | Evidencia | Estado |
 |---|---|---|---|---|---|---|
-| G0 | Estilo, secretos y arquitectura (pre-commit con Ruff, Gitleaks e import-linter) | 0 secretos detectados, 0 contratos rotos y V(G) ≤ 5 por función nueva | Hard local: si alguna comprobación falla, se bloquea el commit. | Autor (E035) | E12a, E12b | En implantación (Lab 2) |
+| G0 | Estilo, secretos y arquitectura (pre-commit con Ruff, Gitleaks e import-linter) | 0 secretos detectados, 0 contratos rotos y V(G) ≤ 5 por función nueva (el código heredado queda exento temporalmente hasta su refactorización, ADR-0001) | Hard local: si alguna comprobación falla, se bloquea el commit. | Autor (E035) | E12a, E12b | En implantación (Lab 2) |
 | G1 | Build, pruebas, SAST y SCA (GitHub Actions con pytest, Semgrep y Trivy) | Build correcto, 0 pruebas fallidas y 0 vulnerabilidades altas o críticas bloqueantes | Hard: si falla algún check obligatorio, no se permite fusionar el PR. | Autor (E035) | E13a, E13b, E14a | En implantación (Lab 2) |
 | G2 | Calidad del código nuevo, Clean as You Code (SonarQube Cloud, Sonar way) | Quality Gate Sonar way en verde y deuda técnica del código nuevo ≤ 5 % | Hard: si no se supera el Quality Gate, no se puede fusionar el PR. | Autor (E035) | Ejecución del pipeline | En implantación (Lab 2) |
 | G3 | Aprobación de un propietario del código (CODEOWNERS y ruleset) | 1 aprobación obligatoria de un Code Owner | Hard: no se permite fusionar el PR sin la aprobación de un propietario del código. | Revisor asignado | E2, E14b, E14c | En implantación (Lab 2) |
