@@ -212,3 +212,21 @@ Mediciones propias (E10a, media de 5 ejecuciones): t_c = 193,3 ms por prueba de 
 Porque import-linter comprueba los imports directos **e indirectos**. No toqué `aplicacion/`, pero `aplicacion/citas.py` importa `dominio.modelos` (línea 5), y `modelos.py` pasó a importar `smtplib` y `sqlalchemy`. La cadena `aplicacion.citas → dominio.modelos → smtplib` hace que los casos de uso dependan de la tecnología sin haber escrito ningún import nuevo. Las dependencias transitivas no aparecen en el diff de un PR: por eso una revisión manual no las ve y un contrato sí.
 
 ## Sesión 4 (Partes I y J)
+
+### Qué hice (Parte I)
+- **G0:** pre-commit con Ruff (C901 con `max-complexity = 5`, RC-3), Gitleaks, import-linter y comprobaciones de archivos, todo fijado por SHA. La primera ejecución corrigió espacios en `lab2-ia.md` y en la bitácora; las evidencias están excluidas a propósito.
+- **G1 y G2:** workflow `calidad.yml` con cuatro jobs y regla propia de Semgrep `sql-construida-con-cadenas`. SonarQube Cloud pasa a analizar desde el pipeline con `coverage.xml` (análisis automático desactivado).
+- **CVE:** Trivy bloqueó el PR por 4 CVE altas en `python-multipart` (E13a). No se usaba (entró en `af6ec61 wip justificantes`): eliminada (ADR-0003), checks en verde (E13b) y PR #5 de Dependabot cerrado sin fusionar. Las 8 alertas de Dependabot eran de ese paquete.
+- **G3:** CODEOWNERS con `@pablohoyoss` y `@PabloVip` y ruleset con 1 aprobación de code owner, aprobaciones que caducan con un push nuevo, conversaciones resueltas y los 4 checks obligatorios.
+- **Pruebas de fuego:** Gitleaks (E12a, el token sale como REDACTED), import-linter (E12b), Semgrep (E14a; las pruebas de caracterización también fallaron: dos gates para el mismo fallo) y G3 (E14b y E14c).
+
+### Observaciones
+- En la Parte F el quality gate de SonarQube salía «Passed» con 0,0 % de cobertura: el análisis automático no podía medirla y no evaluaba esa condición. Desde G2 la cobertura viene de `coverage.xml` y la condición se evalúa de verdad.
+- En la E14b, `gh` sugiere `--admin` para saltarse la regla. No funciona porque la lista de excepciones del ruleset está vacía: ni el administrador puede fusionar sin aprobación.
+- Para el PR de prueba de G3, que salía de `main` antes de que existiera `.pre-commit-config.yaml`, usé `PRE_COMMIT_ALLOW_NO_CONFIG=1`, la variable que el propio pre-commit indica cuando no hay configuración (no hay ningún gate que saltarse). Nunca `--no-verify`.
+- Pendiente (Issue #26): sugerencia de @PabloVip para que Trivy escanee también `requirements-dev.txt`.
+
+### ✎ I.4 · Trivy en el pipeline frente a Dependabot
+- **Trivy (G1) avisa en el momento del cambio y bloquea:** ningún PR entra en `main` con una CVE alta o crítica que tenga corrección. Es preventivo: actúa cuando alguien toca el código, y el autor no puede ignorarlo.
+- **Dependabot avisa aunque nadie toque el código:** vigila el repositorio de forma continua y abre alertas y PR cuando se publica una CVE nueva. Si mañana sale una CVE de `fastapi` (hoy limpia), Trivy no la verá hasta el siguiente PR; Dependabot la avisa ese mismo día.
+- **Se complementan:** Trivy impide que entre algo vulnerable y Dependabot descubre lo que ya estaba dentro y se ha vuelto vulnerable. Además, Dependabot propone una solución (subir de versión), pero la decisión es del ingeniero: aquí la mejor corrección era eliminar la dependencia (ADR-0003, PR #5 cerrado sin fusionar).
