@@ -178,7 +178,7 @@ No la caracterizo. Para cancelar con menos de 24 h de margen, la cita tendría q
 - La terminal corta los pegados largos: archivos en bloques cortos con `cat >>` y comprobación con `wc -l`.
 - Las revisiones de PabloVip no aparecían en GitHub: lo verifiqué con `gh api .../reviews` y le pedí que las enviara. El #14 se fusionó sin aprobación (no obligatoria hasta la Parte I) tras quitar la solicitud.
 - La copia de la respuesta de Gemini perdía saltos de línea: usé el botón «Copiar» y lo anoté en la cabecera de E8, sin editar el texto.
-- Revisión al compañero (F.4): no tengo repositorio asignado; pendiente de aclararlo con el profesor.
+- Revisión al compañero (F.4): no tengo repositorio asignado, así que la hice en el de mi revisor, PabloVip (2026-12-05). Cuatro comentarios con Conventional Comments: [praise sobre el orden de las validaciones](https://github.com/PabloVip/reservasalud/pull/9#issuecomment-7436578552), [praise sobre el prefijo del teléfono](https://github.com/PabloVip/reservasalud/pull/9#issuecomment-7436579365), [question sobre la evidencia del riesgo R5](https://github.com/PabloVip/reservasalud/pull/15#issuecomment-7436580066) y [suggestion sobre el SMS en fin de semana](https://github.com/PabloVip/reservasalud/pull/9#issuecomment-7436580656).
 
 
 ## Sesión 3 (Partes G y H)
@@ -212,3 +212,27 @@ Mediciones propias (E10a, media de 5 ejecuciones): t_c = 193,3 ms por prueba de 
 Porque import-linter comprueba los imports directos **e indirectos**. No toqué `aplicacion/`, pero `aplicacion/citas.py` importa `dominio.modelos` (línea 5), y `modelos.py` pasó a importar `smtplib` y `sqlalchemy`. La cadena `aplicacion.citas → dominio.modelos → smtplib` hace que los casos de uso dependan de la tecnología sin haber escrito ningún import nuevo. Las dependencias transitivas no aparecen en el diff de un PR: por eso una revisión manual no las ve y un contrato sí.
 
 ## Sesión 4 (Partes I y J)
+
+### Qué hice (Parte I)
+- **G0:** pre-commit con Ruff (C901 con `max-complexity = 5`, RC-3), Gitleaks, import-linter y comprobaciones de archivos, todo fijado por SHA. La primera ejecución corrigió espacios en `lab2-ia.md` y en la bitácora; las evidencias están excluidas a propósito.
+- **G1 y G2:** workflow `calidad.yml` con cuatro jobs y regla propia de Semgrep `sql-construida-con-cadenas`. SonarQube Cloud pasa a analizar desde el pipeline con `coverage.xml` (análisis automático desactivado).
+- **CVE:** Trivy bloqueó el PR por 4 CVE altas en `python-multipart` (E13a). No se usaba (entró en `af6ec61 wip justificantes`): eliminada (ADR-0003), checks en verde (E13b) y PR #5 de Dependabot cerrado sin fusionar. Las 8 alertas de Dependabot eran de ese paquete.
+- **G3:** CODEOWNERS con `@pablohoyoss` y `@PabloVip` y ruleset con 1 aprobación de code owner, aprobaciones que caducan con un push nuevo, conversaciones resueltas y los 4 checks obligatorios.
+- **Pruebas de fuego:** Gitleaks (E12a, el token sale como REDACTED), import-linter (E12b), Semgrep (E14a; las pruebas de caracterización también fallaron: dos gates para el mismo fallo) y G3 (E14b y E14c).
+
+### Observaciones
+- En la Parte F el quality gate de SonarQube salía «Passed» con 0,0 % de cobertura: el análisis automático no podía medirla y no evaluaba esa condición. Desde G2 la cobertura viene de `coverage.xml` y la condición se evalúa de verdad.
+- En la E14b, `gh` sugiere `--admin` para saltarse la regla. No funciona porque la lista de excepciones del ruleset está vacía: ni el administrador puede fusionar sin aprobación.
+- Para el PR de prueba de G3, que salía de `main` antes de que existiera `.pre-commit-config.yaml`, usé `PRE_COMMIT_ALLOW_NO_CONFIG=1`, la variable que el propio pre-commit indica cuando no hay configuración (no hay ningún gate que saltarse). Nunca `--no-verify`.
+- Pendiente (Issue #26): sugerencia de @PabloVip para que Trivy escanee también `requirements-dev.txt`.
+
+### ✎ I.4 · Trivy en el pipeline frente a Dependabot
+- **Trivy (G1) avisa en el momento del cambio y bloquea:** ningún PR entra en `main` con una CVE alta o crítica que tenga corrección. Es preventivo: actúa cuando alguien toca el código, y el autor no puede ignorarlo.
+- **Dependabot avisa aunque nadie toque el código:** vigila el repositorio de forma continua y abre alertas y PR cuando se publica una CVE nueva. Si mañana sale una CVE de `fastapi` (hoy limpia), Trivy no la verá hasta el siguiente PR; Dependabot la avisa ese mismo día.
+- **Se complementan:** Trivy impide que entre algo vulnerable y Dependabot descubre lo que ya estaba dentro y se ha vuelto vulnerable. Además, Dependabot propone una solución (subir de versión), pero la decisión es del ingeniero: aquí la mejor corrección era eliminar la dependencia (ADR-0003, PR #5 cerrado sin fusionar).
+
+### Qué hice (Parte J)
+- Plan v0.1 cerrado: G0 a G3 pasan a «Implantado» con su archivo o check como evidencia, y la excepción del código heredado desaparece (se retiró en la Parte G). Columna v1.0.0 de la §12: V(G) máxima 13 → 5, hotspot 240 → 18, seguridad 7 · E → 0 · A, 1 → 49 pruebas, cobertura 99,3 % y Conventional Commits 4 de 15 → 17 de 28.
+- Añadida a la §12 la métrica «Tiempo de las pruebas unitarias» (7,4 ms, sin Docker): mi RC-3 mide la complejidad, pero no si el código se puede probar de verdad. Lo revisaré como requisito en el plan del Lab 3.
+- Al preparar la §12, SonarQube marcó como BLOCKER la contraseña por defecto de `DATABASE_URL` en `api/app.py`, que yo había mantenido del código heredado (y que en la auditoría de la IA clasifiqué como «Discutible»). La retiré en el #24 antes de su aprobación: la API exige ahora la variable de entorno.
+- Versión 1.0.0 en `pyproject.toml`, enlaces de todas las evidencias en `INDICE.md` y verificador sin FALTA. PR del cierre aprobado por PabloVip; Release v1.0.0 con el paquete de evidencias (E15).
