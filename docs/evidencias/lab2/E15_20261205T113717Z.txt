@@ -1,0 +1,7 @@
+== EVIDENCIA E15 · alumno=E035 · repo=pablohoyoss/reservasalud · rama=docs/evidencia-e15 · commit=aa5eb89 · hora=2026-12-05T11:37:17Z
+== QUÉ DEMUESTRA: Release v1.0.0 con notas y paquete de evidencias
+== ORDEN: gh release view v1.0.0 --json tagName,url,assets
+
+{"assets":[{"apiUrl":"https://api.github.com/repos/pablohoyoss/reservasalud/releases/assets/836448757","contentType":"application/x-gtar","createdAt":"2026-12-05T11:37:10Z","digest":"sha256:8bc0512d74b45c134b8aa51195de0286e3889f5d64596abbe617f276ac460d15","downloadCount":0,"id":"RA_kwDOWDDZYc4x2zH1","label":"","name":"evidencias-lab2-E035.tar.gz","size":12668,"state":"uploaded","updatedAt":"2026-12-05T11:37:10Z","url":"https://github.com/pablohoyoss/reservasalud/releases/download/v1.0.0/evidencias-lab2-E035.tar.gz"},{"apiUrl":"https://api.github.com/repos/pablohoyoss/reservasalud/releases/assets/836448750","contentType":"application/octet-stream","createdAt":"2026-12-05T11:37:10Z","digest":"sha256:7f54b3fb08adbc157ae59709d7812b4790fd88bdc66ddde1937ec6cebfe307e1","downloadCount":0,"id":"RA_kwDOWDDZYc4x2zHu","label":"","name":"evidencias-lab2-E035.tar.gz.sha256","size":94,"state":"uploaded","updatedAt":"2026-12-05T11:37:10Z","url":"https://github.com/pablohoyoss/reservasalud/releases/download/v1.0.0/evidencias-lab2-E035.tar.gz.sha256"}],"tagName":"v1.0.0","url":"https://github.com/pablohoyoss/reservasalud/releases/tag/v1.0.0"}
+
+== CÓDIGO DE SALIDA: 0
