@@ -25,7 +25,11 @@ target-version = "py312"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP"]
+select = ["E", "F", "W", "I", "B", "UP", "C901"]
+
+[tool.ruff.lint.mccabe]
+# RC-3 del plan de ACS: V(G) <= 5 por función nueva (G0 y G1).
+max-complexity = 5
 
 # --- Arquitectura como prueba (Parte H) ------------------------------------------------
 [tool.importlinter]
