@@ -211,4 +211,4 @@ Mediciones propias (E10a, media de 5 ejecuciones): t_c = 193,3 ms por prueba de 
 ### ✎ H.2 · ¿Por qué se rompe también el contrato de los casos de uso?
 Porque import-linter comprueba los imports directos **e indirectos**. No toqué `aplicacion/`, pero `aplicacion/citas.py` importa `dominio.modelos` (línea 5), y `modelos.py` pasó a importar `smtplib` y `sqlalchemy`. La cadena `aplicacion.citas → dominio.modelos → smtplib` hace que los casos de uso dependan de la tecnología sin haber escrito ningún import nuevo. Las dependencias transitivas no aparecen en el diff de un PR: por eso una revisión manual no las ve y un contrato sí.
 
-## Sesión 4 (Partes I y J)
+## Sesión 4 (Partes I y J)<- **Se complementan:** Trivy impide que entre algo vulnerable y Dependabot descubre lo que ya estaba dentro y se ha vuelto vulnerable. Además, Dependabot propone una solución ( subir de versión ) , pero la decisión es del ingeniero: aquí la mejor corrección era eliminar la dependencia ( ADR-0003, Prueba de fuego de G3: este PR no se fusiona. -->
