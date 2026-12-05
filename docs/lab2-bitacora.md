@@ -230,3 +230,9 @@ Porque import-linter comprueba los imports directos **e indirectos**. No toqué 
 - **Trivy (G1) avisa en el momento del cambio y bloquea:** ningún PR entra en `main` con una CVE alta o crítica que tenga corrección. Es preventivo: actúa cuando alguien toca el código, y el autor no puede ignorarlo.
 - **Dependabot avisa aunque nadie toque el código:** vigila el repositorio de forma continua y abre alertas y PR cuando se publica una CVE nueva. Si mañana sale una CVE de `fastapi` (hoy limpia), Trivy no la verá hasta el siguiente PR; Dependabot la avisa ese mismo día.
 - **Se complementan:** Trivy impide que entre algo vulnerable y Dependabot descubre lo que ya estaba dentro y se ha vuelto vulnerable. Además, Dependabot propone una solución (subir de versión), pero la decisión es del ingeniero: aquí la mejor corrección era eliminar la dependencia (ADR-0003, PR #5 cerrado sin fusionar).
+
+### Qué hice (Parte J)
+- Plan v0.1 cerrado: G0 a G3 pasan a «Implantado» con su archivo o check como evidencia, y la excepción del código heredado desaparece (se retiró en la Parte G). Columna v1.0.0 de la §12: V(G) máxima 13 → 5, hotspot 240 → 18, seguridad 7 · E → 0 · A, 1 → 49 pruebas, cobertura 99,3 % y Conventional Commits 4 de 15 → 17 de 28.
+- Añadida a la §12 la métrica «Tiempo de las pruebas unitarias» (7,4 ms, sin Docker): mi RC-3 mide la complejidad, pero no si el código se puede probar de verdad. Lo revisaré como requisito en el plan del Lab 3.
+- Al preparar la §12, SonarQube marcó como BLOCKER la contraseña por defecto de `DATABASE_URL` en `api/app.py`, que yo había mantenido del código heredado (y que en la auditoría de la IA clasifiqué como «Discutible»). La retiré en el #24 antes de su aprobación: la API exige ahora la variable de entorno.
+- Versión 1.0.0 en `pyproject.toml`, enlaces de todas las evidencias en `INDICE.md` y verificador sin FALTA. PR del cierre aprobado por PabloVip; Release v1.0.0 con el paquete de evidencias (E15).
