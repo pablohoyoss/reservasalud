@@ -147,18 +147,19 @@ La estrategia se completará en el Lab 3.
 
 | Métrica | Línea base (Lab 2, Parte C) | v1.0.0 (Parte J) |
 |---|---|---|
-| Líneas de código | 431 | |
-| Deuda técnica / ratio | 36 min · 0,3 % | |
-| Mantenibilidad (rating) | A | |
-| Seguridad (vulnerabilidades y rating) | 7 · E (incluye inyección SQL BLOCKER en `historial`) | |
-| V(G) máxima | 13 (`reservar`) | |
-| Hotspot (cambios × V(G)) | 240 en `servicio_citas.py` (16 × `main.py`) | |
-| Bus factor de `servicio_citas.py` | 1 (80 % de los cambios de una persona) | |
-| Pruebas automáticas | 1 (de ejemplo) | |
-| Cobertura | No disponible (análisis automático de SonarQube) | |
-| Commits con Conventional Commits | 4 de 15 | |
+| Líneas de código | 431 | 388 (solo `src/`; la línea base incluía pruebas y scripts) |
+| Deuda técnica / ratio | 36 min · 0,3 % | 0 min · 0,0 % |
+| Mantenibilidad (rating) | A | A |
+| Seguridad (vulnerabilidades y rating) | 7 · E (incluye inyección SQL BLOCKER en `historial`) | 0 · A (inyección SQL corregida en #14; contraseña por defecto retirada en #24) |
+| V(G) máxima | 13 (`reservar`) | 5 (`_validar_horario`) |
+| Hotspot (cambios × V(G)) | 240 en `servicio_citas.py` (16 × `main.py`) | 18 en `dominio/modelos.py` (1 cambio × 18); `servicio_citas.py` retirado (#18) |
+| Bus factor de `servicio_citas.py` | 1 (80 % de los cambios de una persona) | Archivo retirado. El código nuevo es de una persona (E035): mitigado con CODEOWNERS de dos personas y revisión obligatoria (G3) |
+| Pruebas automáticas | 1 (de ejemplo) | 49 (33 de caracterización + 16 unitarias) |
+| Tiempo de las pruebas unitarias | No había pruebas unitarias | 7,4 ms por prueba, sin Docker (E10a, E10b) |
+| Cobertura | No disponible (análisis automático de SonarQube) | 99,3 % (SonarQube desde CI; 98 % de líneas y ramas con pytest-cov) |
+| Commits con Conventional Commits | 4 de 15 | 17 de 28 (todos los del Lab 2) |
 
-Fuentes: evidencias E4 y E5 y bitácora de la sesión 1.
+Fuentes: línea base, evidencias E4 y E5 y bitácora de la sesión 1; v1.0.0, evidencias E9 a E14 y análisis de SonarQube Cloud de `main` desde CI (2026-12-05).
 
 ## 13. Riesgos  ·  Lab 2
 
