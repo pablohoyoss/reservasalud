@@ -178,7 +178,7 @@ No la caracterizo. Para cancelar con menos de 24 h de margen, la cita tendría q
 - La terminal corta los pegados largos: archivos en bloques cortos con `cat >>` y comprobación con `wc -l`.
 - Las revisiones de PabloVip no aparecían en GitHub: lo verifiqué con `gh api .../reviews` y le pedí que las enviara. El #14 se fusionó sin aprobación (no obligatoria hasta la Parte I) tras quitar la solicitud.
 - La copia de la respuesta de Gemini perdía saltos de línea: usé el botón «Copiar» y lo anoté en la cabecera de E8, sin editar el texto.
-- Revisión al compañero (F.4): no tengo repositorio asignado; pendiente de aclararlo con el profesor.
+- Revisión al compañero (F.4): no tengo repositorio asignado, así que la hice en el de mi revisor, PabloVip (2026-12-05). Cuatro comentarios con Conventional Comments: [praise sobre el orden de las validaciones](https://github.com/PabloVip/reservasalud/pull/9#issuecomment-7436578552), [praise sobre el prefijo del teléfono](https://github.com/PabloVip/reservasalud/pull/9#issuecomment-7436579365), [question sobre la evidencia del riesgo R5](https://github.com/PabloVip/reservasalud/pull/15#issuecomment-7436580066) y [suggestion sobre el SMS en fin de semana](https://github.com/PabloVip/reservasalud/pull/9#issuecomment-7436580656).
 
 
 ## Sesión 3 (Partes G y H)
